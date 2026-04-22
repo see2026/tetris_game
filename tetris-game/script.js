@@ -49,21 +49,16 @@ function createMatrix(w, h) {
 }
 
 function createPiece(type) {
-    if (type === 'I') {
-        return [[0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0]];
-    } else if (type === 'L') {
-        return [[0, 2, 0], [0, 2, 0], [0, 2, 2]];
-    } else if (type === 'J') {
-        return [[0, 3, 0], [0, 3, 0], [3, 3, 0]];
-    } else if (type === 'O') {
-        return [[4, 4], [4, 4]];
-    } else if (type === 'Z') {
-        return [[5, 5, 0], [0, 5, 5], [0, 0, 0]];
-    } else if (type === 'S') {
-        return [[0, 6, 6], [6, 6, 0], [0, 0, 0]];
-    } else if (type === 'T') {
-        return [[0, 7, 0], [7, 7, 7], [0, 0, 0]];
-    }
+    const pieces = {
+        'I': [[0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0]],
+        'L': [[0, 2, 0], [0, 2, 0], [0, 2, 2]],
+        'J': [[0, 3, 0], [0, 3, 0], [3, 3, 0]],
+        'O': [[4, 4], [4, 4]],
+        'Z': [[5, 5, 0], [0, 5, 5], [0, 0, 0]],
+        'S': [[0, 6, 6], [6, 6, 0], [0, 0, 0]],
+        'T': [[0, 7, 0], [7, 7, 7], [0, 0, 0]],
+    };
+    return pieces[type];
 }
 
 function draw() {
@@ -193,7 +188,7 @@ function update(time = 0) {
 }
 
 function updateScore() {
-    scoreElement.innerText = player.score;
+    scoreElement.textContent = player.score;
 }
 
 const arena = createMatrix(12, 20);
@@ -242,7 +237,7 @@ startBtn.addEventListener('click', () => {
     gameRunning = true;
     gamePaused = false;
     lastTime = performance.now();
-    update();
+    requestAnimationFrame(update);
 });
 
 draw(); // 초기 화면 그리기
