@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Tetris</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="game-container">
+            <canvas id="tetris" width="360" height="600"></canvas>
+            <div id="overlay" class="overlay">
+                <h1 id="status-text">TETRIS</h1>
+                <button id="start-btn">START GAME</button>
+            </div>
+        </div>
+        
+        <div class="side-panel">
+            <div class="stats">
+                <div class="stat-label">SCORE</div>
+                <div id="score" class="stat-value">0</div>
+            </div>
+            <div class="controls-guide">
+                <p><b>CONTROLS</b></p>
+                <p>← → : Move</p>
+                <p>↑ : Rotate</p>
+                <p>↓ : Soft Drop</p>
+                <p>P : Pause</p>
+                <p>ESC : Quit</p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
