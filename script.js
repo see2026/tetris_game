@@ -12,7 +12,7 @@ context.scale(30, 30);
 
 function arenaSweep() {
     let rowCount = 1;
-    outer: for (let y = arena.length - 1; y > 0; --y) {
+    outer: for (let y = arena.length - 1; y >= 0; --y) {
         for (let x = 0; x < arena[y].length; ++x) {
             if (arena[y][x] === 0) {
                 continue outer;
@@ -65,7 +65,9 @@ function draw() {
     context.fillStyle = '#000';
     context.fillRect(0, 0, canvas.width, canvas.height);
     drawMatrix(arena, {x: 0, y: 0});
-    drawMatrix(player.matrix, player.pos);
+    if (player.matrix) {
+        drawMatrix(player.matrix, player.pos);
+    }
 }
 
 const colors = [null, '#FF0D72', '#0DC2FF', '#0DFF72', '#F538FF', '#FF8E0D', '#FFE138', '#3877FF'];
@@ -233,9 +235,9 @@ startBtn.addEventListener('click', () => {
     overlay.style.display = 'none';
     player.score = 0;
     updateScore();
-    playerReset();
     gameRunning = true;
     gamePaused = false;
+    playerReset();
     lastTime = performance.now();
     requestAnimationFrame(update);
 });
