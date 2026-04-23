@@ -134,14 +134,6 @@ async function arenaSweep() {
         arena.splice(y, 1);
         arena.unshift(new Array(arena[0].length).fill(0));
 
-        const gameContainer = document.querySelector('.game-container');
-        gameContainer.classList.remove('shake');
-        const shakeClass = fullRows.length === 4 ? 'heavy-shake' : 'shake';
-        gameContainer.classList.remove('shake', 'heavy-shake');
-        void gameContainer.offsetWidth; 
-        gameContainer.classList.add('shake');
-        gameContainer.classList.add(shakeClass);
-
         player.score += (rowCount * 10) + (player.combo * 50);
         rowCount *= 2;
 
@@ -457,8 +449,8 @@ function updateScore() {
         document.body.style.background = theme.bg;
     }
 
-    // 500점마다 100ms씩 빨라지며, 최소 100ms까지 감소
-    dropInterval = Math.max(100, 1000 - (Math.floor(player.score / 500) * 100));
+    // 500점마다 70ms씩 빨라지며, 최소 150ms까지 감소 (난이도 조절)
+    dropInterval = Math.max(150, 1000 - (Math.floor(player.score / 500) * 70));
 }
 
 const arena = createMatrix(12, 20);
