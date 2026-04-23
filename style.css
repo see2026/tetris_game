@@ -229,16 +229,14 @@ button:active {
 
 .dpad {
     display: grid;
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(3, auto);
     gap: 10px;
-    justify-content: center;
 }
 
 #move-up { grid-column: 2; grid-row: 1; }
 #move-left { grid-column: 1; grid-row: 2; }
 #move-down { grid-column: 2; grid-row: 2; }
 #move-right { grid-column: 3; grid-row: 2; }
-#move-space { grid-column: 4; grid-row: 2; }
 
 .mobile-controls .ctrl-btn {
     width: 65px;
@@ -256,9 +254,9 @@ button:active {
 @media (max-width: 600px) {
     body {
         flex-direction: column;
-        justify-content: center; /* 브라우저 중앙 정렬 */
-        padding: 5px 0;
-        overflow-y: hidden; /* 스크롤 없이 중앙 배치 시도 */
+        justify-content: flex-start; /* 상단부터 배치하여 공간 확보 */
+        padding: 0;
+        overflow-y: hidden;
     }
 
     .main-wrapper {
@@ -268,9 +266,9 @@ button:active {
         align-items: center;
         gap: 0;
         padding: 10px;
-        transform: scale(0.7);
+        transform: scale(0.8); /* 겹침 방지를 위해 스케일 미세 조정 */
         transform-origin: center center; /* 축소 시 중앙 기준점 명시 */
-        margin: 0; /* 중앙 정렬을 위해 마진 초기화 */
+        margin: -40px 0 -30px 0; /* 하단 마진을 완화하여 버튼과의 겹침 방지 */
         background: transparent;
         box-shadow: none;
     }
@@ -298,8 +296,13 @@ button:active {
 
     .mobile-controls {
         display: flex;
-        transform: scale(0.85); 
-        margin-top: -10px; /* 게임 화면과 조작부 밀착 */
+        flex-direction: row; /* 가로 배치 */
+        justify-content: space-between; /* 양 끝 정렬 */
+        width: 100%;
+        padding: 0 20px; /* 좌우 여백 확보 */
+        box-sizing: border-box;
+        transform: scale(0.8); /* 버튼 크기 최적화 */
+        margin-top: 10px;
         padding-bottom: env(safe-area-inset-bottom, 20px); /* 아이폰 등 하단 바 고려 */
     }
 
