@@ -234,8 +234,8 @@ button:active {
 }
 
 #move-left { grid-column: 1; grid-row: 1; }
-#move-down { grid-column: 2; grid-row: 1; }
-#move-right { grid-column: 3; grid-row: 1; }
+#move-right { grid-column: 2; grid-row: 1; }
+#move-down { grid-column: 3; grid-row: 1; }
 
 .action-buttons {
     display: flex;
