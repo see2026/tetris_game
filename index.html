@@ -7,9 +7,14 @@
     <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+    <canvas id="bg-particles"></canvas>
     <div class="main-wrapper">
         <div class="game-container">
             <canvas id="tetris" width="360" height="600"></canvas>
+            <div class="next-container">
+                <div class="stat-label">NEXT</div>
+                <canvas id="next" width="120" height="120"></canvas>
+            </div>
             <div id="overlay" class="overlay">
                 <h1 id="status-text">TETRIS</h1>
                 <button id="start-btn">START GAME</button>
@@ -17,9 +22,9 @@
         </div>
         
         <div class="side-panel">
-            <div class="next-container">
-                <div class="stat-label">NEXT</div>
-                <canvas id="next" width="120" height="120"></canvas>
+            <div class="stats">
+                <div class="stat-label">LEVEL</div>
+                <div id="level" class="stat-value">1</div>
             </div>
             <div class="stats">
                 <div class="stat-label">SCORE</div>

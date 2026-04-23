@@ -3,9 +3,12 @@ const context = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next');
 const nextContext = nextCanvas.getContext('2d');
 const scoreElement = document.getElementById('score');
+const levelElement = document.getElementById('level');
 const overlay = document.getElementById('overlay');
 const startBtn = document.getElementById('start-btn');
 const statusText = document.getElementById('status-text');
+const bgCanvas = document.getElementById('bg-particles');
+const bgContext = bgCanvas.getContext('2d');
 
 let gameRunning = false;
 let gamePaused = false;
@@ -14,6 +17,44 @@ context.scale(30, 30);
 nextContext.scale(30, 30);
 
 let particles = [];
+let backgroundParticles = [];
+
+function initBackgroundParticles() {
+    if (!bgCanvas) return;
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+    backgroundParticles = [];
+    // 화면 크기에 비례하여 파티클 개수 조절
+    const count = Math.floor((bgCanvas.width * bgCanvas.height) / 15000);
+    for (let i = 0; i < count; i++) {
+        backgroundParticles.push({
+            x: Math.random() * bgCanvas.width,
+            y: Math.random() * bgCanvas.height,
+            size: Math.random() * 2 + 1,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            alpha: Math.random() * 0.3 + 0.1
+        });
+    }
+}
+
+function animateBackground() {
+    if (!bgCanvas) return;
+    bgContext.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    backgroundParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = bgCanvas.width;
+        if (p.x > bgCanvas.width) p.x = 0;
+        if (p.y < 0) p.y = bgCanvas.height;
+        if (p.y > bgCanvas.height) p.y = 0;
+        bgContext.fillStyle = `rgba(255, 255, 255, ${p.alpha})`; // 다시 밝은 파티클로 변경
+        bgContext.beginPath();
+        bgContext.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        bgContext.fill();
+    });
+    requestAnimationFrame(animateBackground);
+}
 
 function spawnParticles(x, y, color) {
     const particleCount = 8;
@@ -44,6 +85,7 @@ function updateParticles(deltaTime) {
 
 function arenaSweep() {
     let rowCount = 1;
+    let rowsCleared = false;
     outer: for (let y = arena.length - 1; y >= 0; --y) {
         for (let x = 0; x < arena[y].length; ++x) {
             if (arena[y][x] === 0) {
@@ -56,6 +98,7 @@ function arenaSweep() {
                 spawnParticles(x, y, colors[value]);
             }
         });
+        rowsCleared = true;
         const row = arena.splice(y, 1)[0].fill(0);
         arena.unshift(row);
         ++y;
@@ -63,6 +106,14 @@ function arenaSweep() {
         rowCount *= 2;
     }
     updateScore();
+
+    if (rowsCleared) {
+        const gameContainer = document.querySelector('.game-container');
+        gameContainer.classList.remove('shake');
+        // 브라우저가 애니메이션을 다시 실행하도록 강제 리플로우(Reflow) 발생
+        void gameContainer.offsetWidth; 
+        gameContainer.classList.add('shake');
+    }
 }
 
 function collide(arena, player) {
@@ -100,7 +151,7 @@ function createPiece(type) {
 }
 
 function draw() {
-    context.fillStyle = '#000';
+    context.fillStyle = '#000'; // 캔버스 배경을 다시 검은색으로 변경
     context.fillRect(0, 0, canvas.width, canvas.height);
     drawMatrix(arena, {x: 0, y: 0});
     if (player.matrix) {
@@ -301,6 +352,20 @@ function update(time = 0) {
 
 function updateScore() {
     scoreElement.textContent = player.score;
+    const newLevel = Math.floor(player.score / 500) + 1;
+    
+    // 점수 업데이트 시 애니메이션 효과 트리거
+    scoreElement.classList.remove('bump');
+    void scoreElement.offsetWidth; // Reflow 발생시켜 애니메이션 초기화
+    scoreElement.classList.add('bump');
+
+    if (newLevel !== player.level) {
+        player.level = newLevel;
+        levelElement.textContent = player.level;
+        levelElement.classList.remove('bump');
+        void levelElement.offsetWidth;
+        levelElement.classList.add('bump');
+    }
     
     // 500점마다 테마 변경
     const newThemeIndex = Math.floor(player.score / 500) % themes.length;
@@ -311,8 +376,8 @@ function updateScore() {
         document.body.style.background = theme.bg;
     }
 
-    // 100점마다 50ms씩 빨라지며, 최소 100ms까지 감소
-    dropInterval = Math.max(100, 1000 - (Math.floor(player.score / 100) * 50));
+    // 500점마다 100ms씩 빨라지며, 최소 100ms까지 감소
+    dropInterval = Math.max(100, 1000 - (Math.floor(player.score / 500) * 100));
 }
 
 const arena = createMatrix(12, 20);
@@ -320,6 +385,7 @@ const player = {
     pos: {x: 0, y: 0},
     matrix: null,
     score: 0,
+    level: 1,
 };
 
 document.addEventListener('keydown', event => {
@@ -409,4 +475,7 @@ startBtn.addEventListener('click', () => {
     requestAnimationFrame(update);
 });
 
+window.addEventListener('resize', initBackgroundParticles);
+initBackgroundParticles();
+animateBackground();
 draw(); // 초기 화면 그리기
