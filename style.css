@@ -233,10 +233,14 @@ button:active {
     gap: 10px;
 }
 
-#move-up { grid-column: 2; grid-row: 1; }
-#move-left { grid-column: 1; grid-row: 2; }
-#move-down { grid-column: 2; grid-row: 2; }
-#move-right { grid-column: 3; grid-row: 2; }
+#move-left { grid-column: 1; grid-row: 1; }
+#move-down { grid-column: 2; grid-row: 1; }
+#move-right { grid-column: 3; grid-row: 1; }
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
 
 .mobile-controls .ctrl-btn {
     width: 65px;
@@ -254,23 +258,29 @@ button:active {
 @media (max-width: 600px) {
     body {
         flex-direction: column;
-        justify-content: flex-start; /* 상단부터 배치하여 공간 확보 */
-        padding: 0;
-        overflow-y: hidden;
+        justify-content: center; /* 화면 중앙 정렬로 변경 */
+        padding: 10px 0;
+        overflow-y: auto; /* 화면이 아주 작은 경우를 대비해 스크롤 허용 */
     }
 
     .main-wrapper {
         height: auto; /* 모바일에서는 높이 고정 해제 */
-        max-width: 100vw;
+        width: 100%;
         flex-direction: column;
         align-items: center;
         gap: 0;
-        padding: 10px;
-        transform: scale(0.8); /* 겹침 방지를 위해 스케일 미세 조정 */
-        transform-origin: center center; /* 축소 시 중앙 기준점 명시 */
-        margin: -40px 0 -30px 0; /* 하단 마진을 완화하여 버튼과의 겹침 방지 */
+        padding: 5px 0;
+        transform: none; /* 반응형 대응을 위해 스케일 제거 */
+        margin: 0; /* 겹침과 잘림의 원인이 되는 음수 마진 제거 */
         background: transparent;
         box-shadow: none;
+    }
+
+    .game-container {
+        width: auto;
+        height: 65vh; /* 세로 높이를 최대한 확대하여 몰입도 향상 */
+        max-width: 95vw;
+        margin: 5px auto;
     }
 
     .side-panel {
@@ -297,19 +307,21 @@ button:active {
     .mobile-controls {
         display: flex;
         flex-direction: row; /* 가로 배치 */
-        justify-content: space-between; /* 양 끝 정렬 */
+        justify-content: center; /* 버튼 중앙 정렬 */
+        gap: clamp(20px, 8vw, 60px); /* 왼쪽/오른쪽 조작부 사이 간격 */
         width: 100%;
-        padding: 0 20px; /* 좌우 여백 확보 */
+        padding: 0 15px; /* 좌우 여백 조정 */
         box-sizing: border-box;
-        transform: scale(0.8); /* 버튼 크기 최적화 */
-        margin-top: 10px;
+        transform: none; /* 스케일 제거, 실제 크기로 렌더링 */
+        margin-top: 5px; /* 간격을 최소화하여 공간 확보 */
+        align-items: center; /* D-pad와 하드 드롭 버튼 수직 중앙 정렬 */
         padding-bottom: env(safe-area-inset-bottom, 20px); /* 아이폰 등 하단 바 고려 */
     }
 
     .mobile-controls .ctrl-btn {
-        width: 58px;
-        height: 58px;
-        font-size: 1.4rem;
-        border-radius: 12px; /* 모바일에서 더 부드러운 터치감 제공 */
+        width: 70px; /* 버튼 크기 확대 */
+        height: 70px; /* 버튼 크기 확대 */
+        font-size: 1.8rem; /* 폰트 크기 확대 */
+        border-radius: 15px; /* 더 부드러운 터치감 제공 */
     }
 }
