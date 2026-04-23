@@ -532,6 +532,13 @@ Object.keys(mobileActions).forEach(id => {
     }
 });
 
+// 게임 화면 터치 시 일시정지/재개 기능 추가
+document.querySelector('.game-container').addEventListener('pointerdown', (e) => {
+    if (gameRunning && e.target !== startBtn) {
+        togglePause();
+    }
+});
+
 startBtn.addEventListener('click', () => {
     if (gamePaused) {
         togglePause();
