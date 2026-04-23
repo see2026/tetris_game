@@ -270,15 +270,32 @@ const mobileActions = {
     'move-space': () => playerHardDrop(),
 };
 
+let mobileRepeatTimer = null;
+
 Object.keys(mobileActions).forEach(id => {
     const btn = document.getElementById(id);
     if (btn) {
         btn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (gameRunning && !gamePaused) {
-                mobileActions[id]();
+            if (!gameRunning || gamePaused) return;
+
+            mobileActions[id]();
+
+            // 방향 조작 버튼인 경우 연속 입력 처리
+            if (['move-left', 'move-right', 'move-down'].includes(id)) {
+                clearInterval(mobileRepeatTimer);
+                const speed = id === 'move-down' ? 60 : 150; // 아래 버튼은 더 빠르게 설정
+                mobileRepeatTimer = setInterval(() => {
+                    mobileActions[id]();
+                }, speed);
             }
         });
+
+        // 버튼에서 손을 떼거나 벗어나면 연속 입력 중단
+        const stopRepeat = () => clearInterval(mobileRepeatTimer);
+        btn.addEventListener('pointerup', stopRepeat);
+        btn.addEventListener('pointerleave', stopRepeat);
+        btn.addEventListener('pointercancel', stopRepeat);
     }
 });
 
