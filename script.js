@@ -142,11 +142,6 @@ async function arenaSweep() {
         gameContainer.classList.add('shake');
         gameContainer.classList.add(shakeClass);
 
-        // 행 제거 시 진동 피드백 (모바일 전용)
-        if (navigator.vibrate) {
-            navigator.vibrate(fullRows.length === 4 ? 80 : 50);
-        }
-
         player.score += (rowCount * 10) + (player.combo * 50);
         rowCount *= 2;
 
