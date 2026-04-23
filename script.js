@@ -269,8 +269,7 @@ function drawMatrix(matrix, offset, ctx = context) {
 
 function drawNext() {
     if (!nextContext) return;
-    nextContext.fillStyle = '#000';
-    nextContext.fillRect(0, 0, nextCanvas.width / 30, nextCanvas.height / 30);
+    nextContext.clearRect(0, 0, nextCanvas.width / 30, nextCanvas.height / 30);
     if (player.next) {
         drawMatrix(player.next, {x: 0, y: 0}, nextContext);
     }
@@ -492,7 +491,7 @@ document.addEventListener('keydown', event => {
             playerRotate(1);
             break;
         case 'Escape':
-            gameOver();
+            togglePause();
             break;
         case 'p':
         case 'P':
