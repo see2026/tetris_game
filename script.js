@@ -13,6 +13,8 @@ const bgContext = bgCanvas.getContext('2d');
 let gameRunning = false;
 let gamePaused = false;
 
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 context.scale(30, 30);
 nextContext.scale(30, 30);
 
@@ -83,37 +85,70 @@ function updateParticles(deltaTime) {
     }
 }
 
-function arenaSweep() {
+async function arenaSweep() {
     let rowCount = 1;
-    let rowsCleared = false;
-    outer: for (let y = arena.length - 1; y >= 0; --y) {
-        for (let x = 0; x < arena[y].length; ++x) {
+    let rowsThisTurn = 0;
+    let fullRows = [];
+
+    for (let y = 0; y < arena.length; y++) {
+        let isFull = true;
+        for (let x = 0; x < arena[y].length; x++) {
             if (arena[y][x] === 0) {
-                continue outer;
+                isFull = false;
+                break;
             }
         }
-        // 줄이 지워지기 전 파티클 생성
-        arena[y].forEach((value, x) => {
-            if (value !== 0) {
-                spawnParticles(x, y, colors[value]);
-            }
-        });
-        rowsCleared = true;
-        const row = arena.splice(y, 1)[0].fill(0);
-        arena.unshift(row);
-        ++y;
-        player.score += rowCount * 10;
-        rowCount *= 2;
+        if (isFull) fullRows.push(y);
     }
-    updateScore();
 
-    if (rowsCleared) {
+    if (fullRows.length === 0) return;
+
+    const originalPaused = gamePaused;
+    gamePaused = true;
+    const shouldAnimate = fullRows.length >= 2;
+
+    // 줄이 사라지기 전 하얀색으로 반짝이는 효과를 위해 원본 데이터 백업
+    const savedRows = fullRows.map(y => [...arena[y]]);
+    fullRows.forEach(y => arena[y].fill(-1));
+    draw();
+    await sleep(100);
+
+    // 콤보 계산 로직
+    rowsThisTurn = fullRows.length;
+    if (rowsThisTurn > 0) {
+        player.combo++;
+    } else {
+        player.combo = 0;
+    }
+
+    for (let i = 0; i < fullRows.length; i++) {
+        const y = fullRows[i];
+        const rowData = savedRows[i];
+
+        // 파티클 생성 (백업된 원본 색상 사용)
+        for (let x = 0; x < rowData.length; x++) {
+            spawnParticles(x, y, colors[rowData[x]]);
+        }
+
+        arena.splice(y, 1);
+        arena.unshift(new Array(arena[0].length).fill(0));
+
         const gameContainer = document.querySelector('.game-container');
         gameContainer.classList.remove('shake');
-        // 브라우저가 애니메이션을 다시 실행하도록 강제 리플로우(Reflow) 발생
         void gameContainer.offsetWidth; 
         gameContainer.classList.add('shake');
+
+        player.score += (rowCount * 10) + (player.combo * 50);
+        rowCount *= 2;
+
+        updateScore();
+        draw();
+        if (shouldAnimate) await sleep(150);
     }
+
+    showCombo();
+    gamePaused = originalPaused;
+    lastTime = performance.now();
 }
 
 function collide(arena, player) {
@@ -153,7 +188,9 @@ function createPiece(type) {
 function draw() {
     context.fillStyle = '#000'; // 캔버스 배경을 다시 검은색으로 변경
     context.fillRect(0, 0, canvas.width, canvas.height);
+    
     drawMatrix(arena, {x: 0, y: 0});
+
     if (player.matrix) {
         drawMatrix(player.matrix, player.pos);
     }
@@ -210,6 +247,7 @@ function drawMatrix(matrix, offset, ctx = context) {
 
                 // 블록 본체
                 ctx.fillStyle = colors[value];
+                ctx.fillStyle = value === -1 ? '#fff' : colors[value];
                 ctx.fillRect(bx, by, 1, 1);
                 
                 // 하이라이트 (상단/좌측 선)
@@ -258,26 +296,28 @@ function rotate(matrix, dir) {
     else matrix.reverse();
 }
 
-function playerDrop() {
+async function playerDrop() {
+    if (gamePaused) return;
     player.pos.y++;
     if (collide(arena, player)) {
         player.pos.y--;
         merge(arena, player);
         playerReset();
-        arenaSweep();
+        await arenaSweep();
         updateScore();
     }
     dropCounter = 0;
 }
 
-function playerHardDrop() {
+async function playerHardDrop() {
+    if (gamePaused) return;
     while (!collide(arena, player)) {
         player.pos.y++;
     }
     player.pos.y--;
     merge(arena, player);
     playerReset();
-    arenaSweep();
+    await arenaSweep();
     updateScore();
     dropCounter = 0;
 }
@@ -301,6 +341,20 @@ function playerReset() {
     drawNext();
     if (collide(arena, player)) {
         gameOver();
+    }
+    player.combo = 0; // 리셋 시 콤보 초기화
+}
+
+function showCombo() {
+    const comboUI = document.getElementById('combo-ui');
+    if (player.combo > 1) {
+        comboUI.innerText = `COMBO x${player.combo}`;
+        comboUI.classList.add('combo-active');
+        setTimeout(() => {
+            comboUI.classList.remove('combo-active');
+        }, 800);
+    } else if (player.combo === 0) {
+        comboUI.classList.remove('combo-active');
     }
 }
 
@@ -349,7 +403,14 @@ let dropInterval = 1000;
 let lastTime = 0;
 
 function update(time = 0) {
-    if (!gameRunning || gamePaused) return;
+    if (!gameRunning) return;
+
+    requestAnimationFrame(update);
+
+    if (gamePaused) {
+        lastTime = time;
+        return;
+    }
 
     const deltaTime = time - lastTime;
     lastTime = time;
@@ -359,7 +420,6 @@ function update(time = 0) {
         playerDrop();
     }
     draw();
-    requestAnimationFrame(update);
 }
 
 function updateScore() {
@@ -398,6 +458,7 @@ const player = {
     matrix: null,
     score: 0,
     level: 1,
+    combo: 0,
 };
 
 document.addEventListener('keydown', event => {
@@ -457,6 +518,7 @@ Object.keys(mobileActions).forEach(id => {
                 clearInterval(mobileRepeatTimer);
                 const speed = id === 'move-down' ? 60 : 150; // 아래 버튼은 더 빠르게 설정
                 mobileRepeatTimer = setInterval(() => {
+                    if (gamePaused) return;
                     mobileActions[id]();
                 }, speed);
             }

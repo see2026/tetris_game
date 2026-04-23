@@ -173,6 +173,25 @@ button:active {
     transition: color 0.3s;
 }
 
+/* 콤보 UI 스타일 */
+.combo-ui {
+    position: absolute;
+    left: 10px;
+    bottom: 50px;
+    color: #FF0D72;
+    font-weight: bold;
+    font-size: 1.5rem;
+    text-shadow: 0 0 10px rgba(0,0,0,0.5);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.combo-active {
+    opacity: 1;
+    transform: translateY(-20px) scale(1.2);
+}
+
 .next-container {
     position: absolute;
     top: 10px;
