@@ -459,6 +459,8 @@ const player = {
     score: 0,
     level: 1,
     combo: 0,
+    hold: null,
+    holdUsed: false,
 };
 
 document.addEventListener('keydown', event => {
@@ -484,6 +486,11 @@ document.addEventListener('keydown', event => {
         case 'ArrowUp':
             playerRotate(1);
             break;
+        case 'c':
+        case 'C':
+        case 'Shift':
+            playerHold();
+            break;
         case 'Escape':
             gameOver();
             break;
@@ -500,6 +507,7 @@ const mobileActions = {
     'move-down': () => playerDrop(),
     'move-up': () => playerRotate(1),
     'move-space': () => playerHardDrop(),
+    'move-hold': () => playerHold(),
 };
 
 let mobileRepeatTimer = null;
@@ -548,6 +556,8 @@ startBtn.addEventListener('click', () => {
     overlay.style.display = 'none';
     player.score = 0;
     player.next = null;
+    player.hold = null;
+    drawHold();
     updateScore();
     gameRunning = true;
     gamePaused = false;

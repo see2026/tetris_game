@@ -65,6 +65,16 @@ canvas {
     z-index: 10;
 }
 
+@keyframes heavy-shake {
+    0% { transform: translate(0, 0); }
+    10% { transform: translate(-8px, 5px); }
+    30% { transform: translate(8px, -5px); }
+    50% { transform: translate(-8px, 3px); }
+    70% { transform: translate(8px, -3px); }
+    90% { transform: translate(-4px, 2px); }
+    100% { transform: translate(0, 0); }
+}
+
 @keyframes shake {
     0% { transform: translate(0, 0); }
     25% { transform: translate(-4px, 2px); }
@@ -75,6 +85,10 @@ canvas {
 
 .shake {
     animation: shake 0.15s ease-in-out;
+}
+
+.heavy-shake {
+    animation: heavy-shake 0.3s ease-in-out;
 }
 
 @keyframes pulse {
@@ -190,6 +204,26 @@ button:active {
 .combo-active {
     opacity: 1;
     transform: translateY(-20px) scale(1.2);
+}
+
+.hold-container {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px;
+    width: 60px;
+    z-index: 5;
+}
+
+#hold {
+    background: transparent;
+    width: 100%;
+    height: auto;
 }
 
 .next-container {

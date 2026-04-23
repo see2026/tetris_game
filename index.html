@@ -11,6 +11,10 @@
     <div class="main-wrapper">
         <div class="game-container">
             <canvas id="tetris" width="360" height="600"></canvas>
+            <div class="hold-container">
+                <div class="stat-label">HOLD</div>
+                <canvas id="hold" width="120" height="120"></canvas>
+            </div>
             <div class="next-container">
                 <div class="stat-label">NEXT</div>
                 <canvas id="next" width="120" height="120"></canvas>
@@ -24,6 +28,10 @@
         
         <div class="side-panel">
             <div class="stats">
+                <div class="stat-label">TOP SCORE</div>
+                <div id="high-score" class="stat-value">0</div>
+            </div>
+            <div class="stats">
                 <div class="stat-label">LEVEL</div>
                 <div id="level" class="stat-value">1</div>
             </div>
@@ -36,6 +44,7 @@
                 <p>← → : Move</p>
                 <p>↑ : Rotate</p>
                 <p>↓ : Soft Drop</p>
+                <p>C / Shift : Hold</p>
                 <p>Space : Hard Drop</p>
                 <p>P : Pause</p>
                 <p>ESC : Quit</p>
@@ -52,6 +61,7 @@
         <div class="action-buttons">
             <button id="move-space" class="ctrl-btn hard-drop-btn">⤓</button>
             <button id="move-up" class="ctrl-btn">↻</button>
+            <button id="move-hold" class="ctrl-btn">H</button>
         </div>
     </div>
 
