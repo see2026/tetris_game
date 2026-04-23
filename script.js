@@ -128,7 +128,10 @@ async function arenaSweep() {
 
         // 파티클 생성 (백업된 원본 색상 사용)
         for (let x = 0; x < rowData.length; x++) {
-            spawnParticles(x, y, colors[rowData[x]]);
+            const val = rowData[x];
+            const pColor = val === 8 ? '#ffd700' : colors[val]; // 황금 파티클 효과
+            spawnParticles(x, y, pColor);
+            if (val === 8) player.score += 50; // 황금 블록 개당 추가 보너스
         }
 
         arena.splice(y, 1);
@@ -191,6 +194,8 @@ function draw() {
         drawMatrix(player.matrix, player.pos);
     }
     // 파티클 그리기
+    drawNext(); // NEXT 창의 황금 블록도 애니메이션을 위해 매 프레임 그림
+
     particles.forEach(p => {
         context.save();
         context.globalAlpha = p.life;
@@ -203,7 +208,7 @@ function draw() {
 const themes = [
     {
         bg: '#1a1a2e',
-        blocks: [null, '#ff0055', '#00d2ff', '#00ff88', '#bc00ff', '#ff8800', '#ffee00', '#3366ff']
+        blocks: [null, '#ff0055', '#00d2ff', '#00ff88', '#bc00ff', '#ff8800', '#546e7a', '#3366ff']
     },
     {
         bg: '#0a192f', // 심해 테마
@@ -211,7 +216,7 @@ const themes = [
     },
     {
         bg: '#1a0f0f', // 화산 테마
-        blocks: [null, '#ff1744', '#ff8f00', '#ffd600', '#d50000', '#ff3d00', '#ffea00', '#ff5252']
+        blocks: [null, '#ff1744', '#ff8f00', '#8d6e63', '#d50000', '#ff3d00', '#4e342e', '#ff5252']
     },
     {
         bg: '#0d1a12', // 숲 테마
@@ -242,7 +247,14 @@ function drawMatrix(matrix, offset, ctx = context) {
                 const by = y + offset.y;
 
                 // 블록 본체
-                ctx.fillStyle = value === -1 ? '#fff' : colors[value];
+                if (value === 8) {
+                    // 황금 블록 반짝임 효과: HSL을 사용하여 밝기 변화를 크게 주어 시각적으로 돋보이게 개선
+                    // 주기를 300ms로 당겨 더 역동적으로 반짝이게 설정
+                    const pulse = Math.abs(Math.sin(Date.now() / 300));
+                    ctx.fillStyle = `hsl(48, 100%, ${50 + pulse * 35}%)`;
+                } else {
+                    ctx.fillStyle = value === -1 ? '#fff' : colors[value];
+                }
                 ctx.fillRect(bx, by, 1, 1);
                 
                 // 하이라이트 (상단/좌측 선)
@@ -327,9 +339,23 @@ function playerReset() {
     const pieces = 'TJLOSZI';
     if (player.next === null) {
         player.next = createPiece(pieces[pieces.length * Math.random() | 0]);
+        // 첫 조각도 황금 블록 기회 부여
+        if (Math.random() < 0.07) {
+            player.next.forEach(row => row.forEach((v, i) => { if (v !== 0) row[i] = 8; }));
+        }
     }
     player.matrix = player.next;
     player.next = createPiece(pieces[pieces.length * Math.random() | 0]);
+
+    // 7% 확률로 특수 황금 블록(값 8) 생성
+    if (Math.random() < 0.07) {
+        player.next.forEach(row => {
+            row.forEach((val, x) => {
+                if (val !== 0) row[x] = 8;
+            });
+        });
+    }
+
     player.pos.y = 0;
     player.pos.x = (arena[0].length / 2 | 0) - (player.matrix[0].length / 2 | 0);
     drawNext();
