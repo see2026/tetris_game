@@ -5,9 +5,11 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     overflow: hidden;
+    touch-action: none; /* 전체 스크롤 방지 */
 }
 
 .main-wrapper {
@@ -24,10 +26,13 @@
     position: relative;
     border: 4px solid #444;
     background: #000;
+    max-width: 90vw;
 }
 
 canvas {
     display: block;
+    max-width: 100%;
+    height: auto;
 }
 
 .overlay {
@@ -69,4 +74,93 @@ button:hover {
     width: 150px;
     display: flex;
     flex-direction: column;
+}
+
+.next-container {
+    background: #000;
+    border: 2px solid #444;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+}
+
+#next {
+    background: #000;
+}
+
+.mobile-controls {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.dpad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.dpad .row {
+    display: flex;
+    gap: 10px;
+}
+
+.mobile-controls .ctrl-btn {
+    width: 65px;
+    height: 65px;
+    padding: 0;
+    background: #444;
+    font-size: 1.8rem;
+    touch-action: none;
+}
+
+.hard-drop-btn {
+    width: 215px !important;
+    height: 50px !important;
+    background: #FF0D72 !important;
+}
+
+@media (max-width: 600px) {
+    body {
+        flex-direction: column;
+        justify-content: center;
+        padding: 0;
+        overflow-y: hidden; /* 스크롤 발생 방지 */
+    }
+
+    .main-wrapper {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 15px;
+        transform: scale(0.8); /* 전체적인 크기 축소 */
+        margin: -40px 0; /* 상하 여백 압축 */
+    }
+
+    .side-panel {
+        flex-direction: row; /* 가로 배치로 변경 */
+        width: 100%;
+        justify-content: space-around;
+        align-items: center;
+    }
+
+    .next-container, .stats {
+        margin-bottom: 0; /* 하단 여백 제거 */
+    }
+
+    .controls-guide {
+        display: none; /* 모바일 가이드 숨김 */
+    }
+
+    .mobile-controls {
+        display: flex;
+        transform: scale(0.9); /* 키패드 크기 조정 */
+        margin-top: -10px;
+    }
 }

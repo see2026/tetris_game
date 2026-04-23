@@ -17,6 +17,10 @@
         </div>
         
         <div class="side-panel">
+            <div class="next-container">
+                <div class="stat-label">NEXT</div>
+                <canvas id="next" width="120" height="120"></canvas>
+            </div>
             <div class="stats">
                 <div class="stat-label">SCORE</div>
                 <div id="score" class="stat-value">0</div>
@@ -26,11 +30,27 @@
                 <p>← → : Move</p>
                 <p>↑ : Rotate</p>
                 <p>↓ : Soft Drop</p>
+                <p>Space : Hard Drop</p>
                 <p>P : Pause</p>
                 <p>ESC : Quit</p>
             </div>
         </div>
     </div>
+
+    <div class="mobile-controls">
+        <div class="dpad">
+            <div class="row">
+                <button id="move-up" class="ctrl-btn">↻</button>
+            </div>
+            <div class="row">
+                <button id="move-left" class="ctrl-btn">←</button>
+                <button id="move-down" class="ctrl-btn">↓</button>
+                <button id="move-right" class="ctrl-btn">→</button>
+            </div>
+        </div>
+        <button id="move-space" class="ctrl-btn hard-drop-btn">HARD DROP</button>
+    </div>
+
     <script src="./script.js"></script>
 </body>
 </html>

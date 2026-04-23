@@ -1,5 +1,7 @@
 ﻿const canvas = document.getElementById('tetris');
 const context = canvas.getContext('2d');
+const nextCanvas = document.getElementById('next');
+const nextContext = nextCanvas.getContext('2d');
 const scoreElement = document.getElementById('score');
 const overlay = document.getElementById('overlay');
 const startBtn = document.getElementById('start-btn');
@@ -9,6 +11,7 @@ let gameRunning = false;
 let gamePaused = false;
 
 context.scale(30, 30);
+nextContext.scale(30, 30);
 
 function arenaSweep() {
     let rowCount = 1;
@@ -72,15 +75,24 @@ function draw() {
 
 const colors = [null, '#FF0D72', '#0DC2FF', '#0DFF72', '#F538FF', '#FF8E0D', '#FFE138', '#3877FF'];
 
-function drawMatrix(matrix, offset) {
+function drawMatrix(matrix, offset, ctx = context) {
     matrix.forEach((row, y) => {
         row.forEach((value, x) => {
             if (value !== 0) {
-                context.fillStyle = colors[value];
-                context.fillRect(x + offset.x, y + offset.y, 1, 1);
+                ctx.fillStyle = colors[value];
+                ctx.fillRect(x + offset.x, y + offset.y, 1, 1);
             }
         });
     });
+}
+
+function drawNext() {
+    nextContext.fillStyle = '#000';
+    nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+    if (player.next) {
+        // 미리보기 캔버스 중앙 정렬 (4x4 기준)
+        drawMatrix(player.next, {x: 0.5, y: 0.5}, nextContext);
+    }
 }
 
 function merge(arena, player) {
@@ -115,6 +127,18 @@ function playerDrop() {
     dropCounter = 0;
 }
 
+function playerHardDrop() {
+    while (!collide(arena, player)) {
+        player.pos.y++;
+    }
+    player.pos.y--;
+    merge(arena, player);
+    playerReset();
+    arenaSweep();
+    updateScore();
+    dropCounter = 0;
+}
+
 function playerMove(offset) {
     player.pos.x += offset;
     if (collide(arena, player)) {
@@ -124,9 +148,14 @@ function playerMove(offset) {
 
 function playerReset() {
     const pieces = 'TJLOSZI';
-    player.matrix = createPiece(pieces[pieces.length * Math.random() | 0]);
+    if (player.next === null) {
+        player.next = createPiece(pieces[pieces.length * Math.random() | 0]);
+    }
+    player.matrix = player.next;
+    player.next = createPiece(pieces[pieces.length * Math.random() | 0]);
     player.pos.y = 0;
     player.pos.x = (arena[0].length / 2 | 0) - (player.matrix[0].length / 2 | 0);
+    drawNext();
     if (collide(arena, player)) {
         gameOver();
     }
@@ -201,7 +230,11 @@ const player = {
 };
 
 document.addEventListener('keydown', event => {
-    if (!gameRunning && event.key !== 'p' && event.key !== 'P') return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) {
+        event.preventDefault(); // 스크롤 방지
+    }
+
+    if (!gameRunning && !['p', 'P', 'Enter'].includes(event.key)) return;
 
     switch (event.key) {
         case 'ArrowLeft':
@@ -212,6 +245,9 @@ document.addEventListener('keydown', event => {
             break;
         case 'ArrowDown':
             playerDrop();
+            break;
+        case ' ':
+            playerHardDrop();
             break;
         case 'ArrowUp':
             playerRotate(1);
@@ -226,6 +262,26 @@ document.addEventListener('keydown', event => {
     }
 });
 
+const mobileActions = {
+    'move-left': () => playerMove(-1),
+    'move-right': () => playerMove(1),
+    'move-down': () => playerDrop(),
+    'move-up': () => playerRotate(1),
+    'move-space': () => playerHardDrop(),
+};
+
+Object.keys(mobileActions).forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+        btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (gameRunning && !gamePaused) {
+                mobileActions[id]();
+            }
+        });
+    }
+});
+
 startBtn.addEventListener('click', () => {
     if (gamePaused) {
         togglePause();
@@ -234,6 +290,7 @@ startBtn.addEventListener('click', () => {
 
     overlay.style.display = 'none';
     player.score = 0;
+    player.next = null;
     updateScore();
     gameRunning = true;
     gamePaused = false;
