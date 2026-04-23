@@ -13,6 +13,35 @@ let gamePaused = false;
 context.scale(30, 30);
 nextContext.scale(30, 30);
 
+let particles = [];
+
+function spawnParticles(x, y, color) {
+    const particleCount = 8;
+    for (let i = 0; i < particleCount; i++) {
+        particles.push({
+            x: x + 0.5,
+            y: y + 0.5,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            life: 1.0,
+            color: color
+        });
+    }
+}
+
+function updateParticles(deltaTime) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.01; // 중력 효과
+        p.life -= deltaTime * 0.002;
+        if (p.life <= 0) {
+            particles.splice(i, 1);
+        }
+    }
+}
+
 function arenaSweep() {
     let rowCount = 1;
     outer: for (let y = arena.length - 1; y >= 0; --y) {
@@ -21,6 +50,12 @@ function arenaSweep() {
                 continue outer;
             }
         }
+        // 줄이 지워지기 전 파티클 생성
+        arena[y].forEach((value, x) => {
+            if (value !== 0) {
+                spawnParticles(x, y, colors[value]);
+            }
+        });
         const row = arena.splice(y, 1)[0].fill(0);
         arena.unshift(row);
         ++y;
@@ -71,9 +106,49 @@ function draw() {
     if (player.matrix) {
         drawMatrix(player.matrix, player.pos);
     }
+    // 파티클 그리기
+    particles.forEach(p => {
+        context.save();
+        context.globalAlpha = p.life;
+        context.fillStyle = p.color;
+        context.fillRect(p.x, p.y, 0.15, 0.15);
+        context.restore();
+    });
 }
 
-const colors = [null, '#FF0D72', '#0DC2FF', '#0DFF72', '#F538FF', '#FF8E0D', '#FFE138', '#3877FF'];
+const themes = [
+    {
+        bg: '#202028',
+        blocks: [null, '#FF0D72', '#0DC2FF', '#0DFF72', '#F538FF', '#FF8E0D', '#FFE138', '#3877FF']
+    },
+    {
+        bg: '#0a192f', // 심해 테마
+        blocks: [null, '#64ffda', '#48cae4', '#00b4d8', '#0077b6', '#023e8a', '#03045e', '#90e0ef']
+    },
+    {
+        bg: '#1a0f0f', // 화산 테마
+        blocks: [null, '#ff4d4d', '#ff9900', '#ffcc00', '#cc3300', '#990000', '#ff6600', '#ff3333']
+    },
+    {
+        bg: '#0d1a12', // 숲 테마
+        blocks: [null, '#2ecc71', '#27ae60', '#a2d149', '#1abc9c', '#16a085', '#27ae60', '#82c91e']
+    },
+    {
+        bg: '#2d0a31', // 네온 자색 테마
+        blocks: [null, '#bc13fe', '#ff00ff', '#8a2be2', '#9400d3', '#9932cc', '#ba55d3', '#e0b0ff']
+    },
+    {
+        bg: '#2b213a', // 파스텔 테마
+        blocks: [null, '#ffb7b2', '#ffdac1', '#e2f0cb', '#b5ead7', '#c7ceea', '#ff9aa2', '#dac4ff']
+    },
+    {
+        bg: '#1a1a1a', // 모노톤 테마
+        blocks: [null, '#ffffff', '#cccccc', '#999999', '#666666', '#444444', '#bbbbbb', '#eeeeee']
+    }
+];
+
+let colors = [...themes[0].blocks];
+let currentThemeIndex = 0;
 
 function drawMatrix(matrix, offset, ctx = context) {
     matrix.forEach((row, y) => {
@@ -81,6 +156,11 @@ function drawMatrix(matrix, offset, ctx = context) {
             if (value !== 0) {
                 ctx.fillStyle = colors[value];
                 ctx.fillRect(x + offset.x, y + offset.y, 1, 1);
+                
+                // 블록에 입체감을 주기 위한 테두리 추가
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.lineWidth = 0.05;
+                ctx.strokeRect(x + offset.x, y + offset.y, 1, 1);
             }
         });
     });
@@ -211,6 +291,7 @@ function update(time = 0) {
     const deltaTime = time - lastTime;
     lastTime = time;
     dropCounter += deltaTime;
+    updateParticles(deltaTime);
     if (dropCounter > dropInterval) {
         playerDrop();
     }
@@ -220,6 +301,18 @@ function update(time = 0) {
 
 function updateScore() {
     scoreElement.textContent = player.score;
+    
+    // 500점마다 테마 변경
+    const newThemeIndex = Math.floor(player.score / 500) % themes.length;
+    if (newThemeIndex !== currentThemeIndex) {
+        currentThemeIndex = newThemeIndex;
+        const theme = themes[currentThemeIndex];
+        colors = [...theme.blocks];
+        document.body.style.background = theme.bg;
+    }
+
+    // 100점마다 50ms씩 빨라지며, 최소 100ms까지 감소
+    dropInterval = Math.max(100, 1000 - (Math.floor(player.score / 100) * 50));
 }
 
 const arena = createMatrix(12, 20);
