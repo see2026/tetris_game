@@ -169,28 +169,28 @@ function draw() {
 
 const themes = [
     {
-        bg: '#202028',
-        blocks: [null, '#FF0D72', '#0DC2FF', '#0DFF72', '#F538FF', '#FF8E0D', '#FFE138', '#3877FF']
+        bg: '#1a1a2e',
+        blocks: [null, '#ff0055', '#00d2ff', '#00ff88', '#bc00ff', '#ff8800', '#ffee00', '#3366ff']
     },
     {
         bg: '#0a192f', // 심해 테마
-        blocks: [null, '#64ffda', '#48cae4', '#00b4d8', '#0077b6', '#023e8a', '#03045e', '#90e0ef']
+        blocks: [null, '#00ffcc', '#00ccff', '#0099ff', '#3366ff', '#00ffff', '#b3e5fc', '#e1f5fe']
     },
     {
         bg: '#1a0f0f', // 화산 테마
-        blocks: [null, '#ff4d4d', '#ff9900', '#ffcc00', '#cc3300', '#990000', '#ff6600', '#ff3333']
+        blocks: [null, '#ff1744', '#ff8f00', '#ffd600', '#d50000', '#ff3d00', '#ffea00', '#ff5252']
     },
     {
         bg: '#0d1a12', // 숲 테마
-        blocks: [null, '#2ecc71', '#27ae60', '#a2d149', '#1abc9c', '#16a085', '#27ae60', '#82c91e']
+        blocks: [null, '#00e676', '#76ff03', '#c6ff00', '#1de9b6', '#00c853', '#00bfa5', '#64dd17']
     },
     {
         bg: '#2d0a31', // 네온 자색 테마
-        blocks: [null, '#bc13fe', '#ff00ff', '#8a2be2', '#9400d3', '#9932cc', '#ba55d3', '#e0b0ff']
+        blocks: [null, '#ea00ff', '#ff00ff', '#aa00ff', '#6200ea', '#d500f9', '#f50057', '#e040fb']
     },
     {
         bg: '#2b213a', // 파스텔 테마
-        blocks: [null, '#ffb7b2', '#ffdac1', '#e2f0cb', '#b5ead7', '#c7ceea', '#ff9aa2', '#dac4ff']
+        blocks: [null, '#ff8a80', '#ffd180', '#ccff90', '#a7ffeb', '#82b1ff', '#b388ff', '#f8bbd0']
     },
     {
         bg: '#1a1a1a', // 모노톤 테마
@@ -205,13 +205,25 @@ function drawMatrix(matrix, offset, ctx = context) {
     matrix.forEach((row, y) => {
         row.forEach((value, x) => {
             if (value !== 0) {
+                const bx = x + offset.x;
+                const by = y + offset.y;
+
+                // 블록 본체
                 ctx.fillStyle = colors[value];
-                ctx.fillRect(x + offset.x, y + offset.y, 1, 1);
+                ctx.fillRect(bx, by, 1, 1);
                 
-                // 블록에 입체감을 주기 위한 테두리 추가
-                ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+                // 하이라이트 (상단/좌측 선)
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
                 ctx.lineWidth = 0.05;
-                ctx.strokeRect(x + offset.x, y + offset.y, 1, 1);
+                ctx.beginPath();
+                ctx.moveTo(bx, by + 1); ctx.lineTo(bx, by); ctx.lineTo(bx + 1, by);
+                ctx.stroke();
+
+                // 그림자 (하단/우측 선)
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.beginPath();
+                ctx.moveTo(bx + 1, by); ctx.lineTo(bx + 1, by + 1); ctx.lineTo(bx, by + 1);
+                ctx.stroke();
             }
         });
     });
