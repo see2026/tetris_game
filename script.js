@@ -3,6 +3,7 @@ const context = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next');
 const nextContext = nextCanvas.getContext('2d');
 const scoreElement = document.getElementById('score');
+const highScoreElement = document.getElementById('high-score');
 const levelElement = document.getElementById('level');
 const overlay = document.getElementById('overlay');
 const startBtn = document.getElementById('start-btn');
@@ -246,7 +247,6 @@ function drawMatrix(matrix, offset, ctx = context) {
                 const by = y + offset.y;
 
                 // 블록 본체
-                ctx.fillStyle = colors[value];
                 ctx.fillStyle = value === -1 ? '#fff' : colors[value];
                 ctx.fillRect(bx, by, 1, 1);
                 
@@ -268,11 +268,11 @@ function drawMatrix(matrix, offset, ctx = context) {
 }
 
 function drawNext() {
+    if (!nextContext) return;
     nextContext.fillStyle = '#000';
-    nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+    nextContext.fillRect(0, 0, nextCanvas.width / 30, nextCanvas.height / 30);
     if (player.next) {
-        // 미리보기 캔버스 중앙 정렬 (4x4 기준)
-        drawMatrix(player.next, {x: 0.5, y: 0.5}, nextContext);
+        drawMatrix(player.next, {x: 0, y: 0}, nextContext);
     }
 }
 
@@ -423,7 +423,14 @@ function update(time = 0) {
 }
 
 function updateScore() {
+    const highScore = localStorage.getItem('tetris-high-score') || 0;
     scoreElement.textContent = player.score;
+    highScoreElement.textContent = Math.max(player.score, highScore);
+
+    if (player.score > highScore) {
+        localStorage.setItem('tetris-high-score', player.score);
+    }
+
     const newLevel = Math.floor(player.score / 500) + 1;
     
     // 점수 업데이트 시 애니메이션 효과 트리거
@@ -459,8 +466,6 @@ const player = {
     score: 0,
     level: 1,
     combo: 0,
-    hold: null,
-    holdUsed: false,
 };
 
 document.addEventListener('keydown', event => {
@@ -486,11 +491,6 @@ document.addEventListener('keydown', event => {
         case 'ArrowUp':
             playerRotate(1);
             break;
-        case 'c':
-        case 'C':
-        case 'Shift':
-            playerHold();
-            break;
         case 'Escape':
             gameOver();
             break;
@@ -507,7 +507,6 @@ const mobileActions = {
     'move-down': () => playerDrop(),
     'move-up': () => playerRotate(1),
     'move-space': () => playerHardDrop(),
-    'move-hold': () => playerHold(),
 };
 
 let mobileRepeatTimer = null;
@@ -556,13 +555,12 @@ startBtn.addEventListener('click', () => {
     overlay.style.display = 'none';
     player.score = 0;
     player.next = null;
-    player.hold = null;
-    drawHold();
     updateScore();
     gameRunning = true;
     gamePaused = false;
     playerReset();
     lastTime = performance.now();
+    // 이중 루프 방지를 위해 한 번만 호출
     requestAnimationFrame(update);
 });
 
